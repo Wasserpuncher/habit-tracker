@@ -24,7 +24,19 @@ function saveHabits() {
 }
 
 function loadHabits() {
-    const habits = JSON.parse(localStorage.getItem('habits')) || [];
+    let habits;
+    try {
+        const stored = localStorage.getItem('habits');
+        habits = stored === null ? [] : JSON.parse(stored);
+        if (!Array.isArray(habits) || habits.some(habit => typeof habit !== 'string')) {
+            throw new Error('Invalid habits');
+        }
+    } catch (error) {
+        document.getElementById('addHabit').disabled = true;
+        document.getElementById('habitList').textContent =
+            'Could not load habits. Stored data was left unchanged.';
+        return;
+    }
     const habitList = document.getElementById("habitList");
 
     habits.forEach(habit => {
